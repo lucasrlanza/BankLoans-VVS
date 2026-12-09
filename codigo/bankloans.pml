@@ -2,7 +2,7 @@
 // Rodriguez Lanza, Lucas
 
 #define N 3
-#define CAP 10
+#define CAP 7
 
 short max[N] = {2, 4, 3};   // Dinero maximo que necesita cada cliente
 short loan[N] = 0;          // Cantidad prestada actualmente a cada cliente
@@ -46,17 +46,20 @@ active [N] proctype Client() {
     od
 }
 
+// Comando para defensa:
 
-// Objetivo 2: Safety
-ltl safety_cash { [] (cash >= 0 && cash <= CAP) }
+// 1. ausencia de deadlocks:
+// encontrar máximo CAP enq que haya 1 deadlock: 6
+// spin -a bankloans.pml && gcc -o pan pan.c && ./pan -m1000000
+// si queremos ver trace de ejecución: spin -t -p bankloans.pml
 
-ltl safety_loan {
-    [] (loan[0] >= 0 && loan[0] <= max[0] &&
-        loan[1] >= 0 && loan[1] <= max[1] &&
-        loan[2] >= 0 && loan[2] <= max[2])
-}
+// 2. safety:
+// spin -a bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
+// cash siempre entre 0 y CAP: spin -a -f '![](cash>=0 && cash<=CAP)' bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
+// cada prestamo entre 0 y max: spin -a -f '![] (loan[0] >= 0 && loan[0] <= max[0] && loan[1] >= 0 && loan[1] <= max[1] && loan[2] >= 0 && loan[2] <= max[2])' bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
 
-// Objetivo 3: Liveness (ausencia de starvation)
-ltl liveness0 { [] (Client[0]@req -> <> Client[0]@pay) }
-ltl liveness1 { [] (Client[1]@req -> <> Client[1]@pay) }
-ltl liveness2 { [] (Client[2]@req -> <> Client[2]@pay) }
+// 3. liveness:
+// cliente que siempre pide, recibe dinero: spin -a bankloans.pml && gcc -o pan pan.c && ./pan -a -f -i -N p_pay0 -m1000000 && spin -t bankloans.pml
+ltl p_pay0 { [](Client[0]@req -> <> Client[0]@pay) }
+ltl p_pay1 { [](Client[1]@req -> <> Client[1]@pay) }
+ltl p_pay2 { [](Client[2]@req -> <> Client[2]@pay) }

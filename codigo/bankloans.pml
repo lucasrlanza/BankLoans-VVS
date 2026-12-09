@@ -1,5 +1,5 @@
-//Nicolas Lopez Robleda
-//Lucas Rodriguez Lanza
+// Lopez Robleda, Nicolas
+// Rodriguez Lanza, Lucas
 
 #define N 3
 #define CAP 10
@@ -10,12 +10,9 @@ short cash = CAP;           // Dinero disponible en el banco (inicialmente CAP)
 
 active [N] proctype Client() {
     short request;
-    short returned;
 
     do
-    // 1. Pedir dinero (si aun no ha alcanzado su maximo)
     :: (loan[_pid] < max[_pid]) ->
-        // Eleccion no determinista de request en [1 .. max[_pid] - loan[_pid]]
         atomic {
             request = 1;
             do
@@ -27,7 +24,6 @@ active [N] proctype Client() {
         req: printf("C%d requests %d.   %d:[%d,%d,%d]\n",
                     _pid, request, cash, loan[0], loan[1], loan[2]);
 
-        // Esperar hasta que haya suficiente cash y transferir de forma atomica
         atomic {
             (cash >= request) ->
             cash = cash - request;
@@ -39,18 +35,17 @@ active [N] proctype Client() {
         }
         pay: skip;
 
-    // 2. Devolver todo el prestamo actual (si tiene algo prestado)
     :: (loan[_pid] > 0) ->
         atomic {
-            returned = loan[_pid];
-            cash = cash + returned;
-            loan[_pid] = 0;
+            cash = cash + loan[_pid];
             printf("C%d returns its loan %d.   %d:[%d,%d,%d]\n",
-                   _pid, returned, cash, loan[0], loan[1], loan[2]);
+                   _pid, loan[_pid], cash, loan[0], loan[1], loan[2]);
+            loan[_pid] = 0;
             assert(cash + loan[0] + loan[1] + loan[2] == CAP);
         }
     od
 }
+
 
 // Objetivo 2: Safety
 ltl safety_cash { [] (cash >= 0 && cash <= CAP) }

@@ -2,7 +2,7 @@
 // Rodriguez Lanza, Lucas
 
 #define N 3
-#define CAP 7
+#define CAP 6
 
 short max[N] = {2, 4, 3};   // Dinero maximo que necesita cada cliente
 short loan[N] = 0;          // Cantidad prestada actualmente a cada cliente
@@ -50,8 +50,8 @@ active [N] proctype Client() {
 
 // 1. ausencia de deadlocks:
 // encontrar máximo CAP enq que haya 1 deadlock: 6
-// spin -a bankloans.pml && gcc -o pan pan.c && ./pan -m1000000
-// si queremos ver trace de ejecución: spin -t -p bankloans.pml
+// spin -a bankloans.pml && gcc -DNOCLAIM -o pan pan.c && ./pan -m1000000
+// si queremos ver trace de ejecución: spin -t bankloans.pml
 
 // 2. safety:
 // spin -a bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000

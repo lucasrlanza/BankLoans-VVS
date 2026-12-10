@@ -2,7 +2,7 @@
 // Rodriguez Lanza, Lucas
 
 #define N 3
-#define CAP 6
+#define CAP 7
 
 short max[N] = {2, 4, 3};   // Dinero maximo que necesita cada cliente
 short loan[N] = 0;          // Cantidad prestada actualmente a cada cliente
@@ -14,11 +14,7 @@ active [N] proctype Client() {
     do
     :: (loan[_pid] < max[_pid]) ->
         atomic {
-            request = 1;
-            do
-            :: (request < max[_pid] - loan[_pid]) -> request++
-            :: break
-            od;
+            select(request: 1..max[_pid] - loan[_pid]);
         }
 
         req: printf("C%d requests %d.   %d:[%d,%d,%d]\n",
@@ -49,14 +45,14 @@ active [N] proctype Client() {
 // Comando para defensa:
 
 // 1. ausencia de deadlocks:
-// encontrar máximo CAP enq que haya 1 deadlock: 6
+// encontrar máximo CAP en que haya 1 deadlock: 6
 // spin -a bankloans.pml && gcc -DNOCLAIM -o pan pan.c && ./pan -m1000000
 // si queremos ver trace de ejecución: spin -t bankloans.pml
 
 // 2. safety:
-// spin -a bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
+// asserts de la suma: spin -a bankloans.pml && gcc -DSAFETY -o pan pan.c && ./pan -m1000000
 // cash siempre entre 0 y CAP: spin -a -f '![](cash>=0 && cash<=CAP)' bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
-// cada prestamo entre 0 y max: spin -a -f '![] (loan[0] >= 0 && loan[0] <= max[0] && loan[1] >= 0 && loan[1] <= max[1] && loan[2] >= 0 && loan[2] <= max[2])' bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
+// cada prestamo entre 0 y max: spin -a -f '![](loan[0] >= 0 && loan[0] <= max[0] && loan[1] >= 0 && loan[1] <= max[1] && loan[2] >= 0 && loan[2] <= max[2])' bankloans.pml && gcc -o pan -DSAFETY pan.c && ./pan -m1000000
 
 // 3. liveness:
 // cliente que siempre pide, recibe dinero: spin -a bankloans.pml && gcc -o pan pan.c && ./pan -a -f -i -N p_pay0 -m1000000 && spin -t bankloans.pml
